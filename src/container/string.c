@@ -7,11 +7,9 @@ void _string_initImpl(Allocator *allocator, String *strptr, const char *cstr, u6
 	
 	reserve = math_max(reserve, cstrlen + 1);
 	dynlist_init(allocator, strptr, reserve);
-	if (cstrlen) {
+	if (cstrlen)
 		memcpy(*strptr, cstr, cstrlen);
-		string_lengthSet(*strptr, cstrlen);
-	}
-	(*strptr)[cstrlen] = 0;
+	string_lengthSet(*strptr, cstrlen);
 }
 
 void _string_appendImpl(String *strptr, char c, u64 n) {
@@ -24,7 +22,6 @@ void _string_appendImpl(String *strptr, char c, u64 n) {
 
 	for (u64 i = 0; i < n; i++)
 		str[stringLen + i] = c;
-	str[totLen] = 0;
 	string_lengthSet(str, totLen);
 }
 
@@ -39,11 +36,10 @@ void _string_appendCstrImpl(String *strptr, const char *cstr, u64 n) {
 
 	for (u64 i = 0; i < toCopy; i++)
 		str[stringLen + i] = cstr[i];
-	str[totLen] = 0;
 	string_lengthSet(str, totLen);
 }
 
-void string_clear(String str) {
-	dynlist_clear(str);
-	str[0] = 0;
+void string_lengthSet(String str, u64 length) {
+	dynlist_sizeSet(str, length);
+	str[length] = 0;
 }

@@ -4,10 +4,11 @@
 
 typedef Dynlist(char) String;
 
-void string_clear(String str);
+void string_lengthSet(String str, u64 length);
+
+#define string_clear(str) string_lengthSet((str), 0)
 
 #define string_reserve dynlist_reserve
-#define string_lengthSet dynlist_sizeSet
 #define string_length dynlist_size
 #define string_capacity dynlist_capacity
 #define string_forEach dynlist_forEach

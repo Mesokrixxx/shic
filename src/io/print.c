@@ -239,7 +239,6 @@ u64 vfprint(int fd, const char *fmt, const Any *args, u64 argCount) {
 		
 		write(fd, dest, toWrite);
 		memmove(dest, nl + 1, remaining);
-		dest[remaining] = 0;
 		string_lengthSet(dest, remaining);
 	}
 	

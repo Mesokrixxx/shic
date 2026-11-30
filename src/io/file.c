@@ -78,7 +78,7 @@ bool file_load(File *file) {
 		if (!readRet)
 			break ;
 		fileOff += readRet;
-		file->content[fileOff] = 0;
+		string_lengthSet(file->content, fileOff);
 	}
 
 	close(fd);
