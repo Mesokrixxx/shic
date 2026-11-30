@@ -3,32 +3,6 @@
 #include "shic/math/util.h"
 #include <ctype.h>
 
-const char *ANYTYPE_KIND_DISPLAYS[] = {
-#define X(enum) [CONCAT(ANYTYPE_, enum)] = #enum,
-	_ANYTYPE_LIST(X)
-#undef X
-};
-
-bool any_isSignedInt(Any any) {
-	return any.type >= ANYTYPE_I8 && any.type <= ANYTYPE_I64;
-}
-
-bool any_isUnsignedInt(Any any) {
-	return any.type >= ANYTYPE_U8 && any.type <= ANYTYPE_U64;
-}
-
-bool any_isInteger(Any any) {
-	return any_isSignedInt(any) || any_isUnsignedInt(any);
-}
-
-bool any_isDecimal(Any any) {
-	return any.type == ANYTYPE_F32 || any.type == ANYTYPE_F64;
-}
-
-bool any_isNumber(Any any) {
-	return any_isInteger(any) || any_isDecimal(any);
-}
-
 static AnyType getIntegerType(u64 value) {
 	if (value > INT64_MAX)
 		return ANYTYPE_U64;
@@ -47,6 +21,36 @@ static AnyType getIntegerType(u64 value) {
 	return ANYTYPE_I8;
 }
 
+bool any_isSignedInt(const Any any) {
+	return any.kind >= ANYTYPE_I8 && any.kind <= ANYTYPE_I64;
+}
+
+bool any_isUnsignedInt(const Any any) {
+	return any.kind >= ANYTYPE_U8 && any.kind <= ANYTYPE_U64;
+}
+
+bool any_isInteger(const Any any) {
+	return any_isSignedInt(any) || any_isUnsignedInt(any);
+}
+
+bool any_isDecimal(const Any any) {
+	return any.kind == ANYTYPE_F32 || any.kind == ANYTYPE_F64;
+}
+
+bool any_isNumber(const Any any) {
+	return any_isInteger(any) || any_isDecimal(any);
+}
+
+StringView any_kindSV(const Any any) {
+	const StringView ANYTYPE_KIND_DISPLAYS[] = {
+#define X(enum) [CONCAT(ANYTYPE_, enum)] = STRINGVIEW(#enum),
+		_ANYTYPE_LIST(X)
+#undef X
+	};
+
+	return ANYTYPE_KIND_DISPLAYS[any.kind];
+}
+
 Any _any_parseNumberImpl(const char *cstr, const char **endptr) {
 	const u8 values[UINT8_MAX] = {
 		['0'] = 0, ['1'] = 1, ['2'] = 2, ['3'] = 3, ['4'] = 4, ['5'] = 5,
@@ -54,7 +58,7 @@ Any _any_parseNumberImpl(const char *cstr, const char **endptr) {
 		['c'] = 12, ['d'] = 13, ['e'] = 14, ['f'] = 15
 	};
 	
-	Any value = { .type = ANYTYPE_UNKNOWN };
+	Any value = { .kind = ANYTYPE_UNKNOWN };
 	bool foundDot = *cstr == '.';
 	i64 fractionDigits = 0;
 	i64 exponent = 0;
@@ -80,7 +84,7 @@ Any _any_parseNumberImpl(const char *cstr, const char **endptr) {
 		if (c == '.') {
 			if (foundDot) {
 				error_set("found dot when already precised before");
-				value.type = ANYTYPE_UNKNOWN;
+				value.kind = ANYTYPE_UNKNOWN;
 				goto end;
 			}
 			foundDot = true;
@@ -99,9 +103,9 @@ Any _any_parseNumberImpl(const char *cstr, const char **endptr) {
 	}
 
 	if (!foundDot)
-		value.type = getIntegerType(value.unsignedInt);
+		value.kind = getIntegerType(value.unsignedInt);
 	else
-		value.type = ANYTYPE_F64;
+		value.kind = ANYTYPE_F64;
 
 	if (cstr[i] == 'e') {
 		i++;
@@ -122,27 +126,27 @@ Any _any_parseNumberImpl(const char *cstr, const char **endptr) {
 
 		if (neg)
 			exponent = -exponent;
-		value.type = ANYTYPE_F64;
+		value.kind = ANYTYPE_F64;
 	}
 	
-	if (value.type == ANYTYPE_F64)
+	if (value.kind == ANYTYPE_F64)
 		value.decimal = value.unsignedInt * math_pow10(exponent) * math_pow10(-fractionDigits);
 
 	if (cstr[i] == 'f') {
 		if (any_isInteger(value))
 			value.decimal = value.unsignedInt;
-		value.type = ANYTYPE_F32;
+		value.kind = ANYTYPE_F32;
 		i++;
 	}
 
 	else if (cstr[i] == 'u') {
 		if (any_isDecimal(value)) {
 			error_set("unsigned suffix for decimal number is invalid");
-			value.type = ANYTYPE_UNKNOWN;
+			value.kind = ANYTYPE_UNKNOWN;
 			goto end;
 		}
 		if (any_isSignedInt(value))
-			value.type += 4;
+			value.kind += 4;
 		i++;
 	}
 

@@ -38,7 +38,7 @@ static void bufAdd(String *destptr, Any type) {
 	char tmp[128] = {0};
 	int len = 0;
 
-	switch (type.type) {
+	switch (type.kind) {
 		case (ANYTYPE_UNKNOWN):
 			string_appendCstr(destptr, "???");
 			break ;
@@ -161,7 +161,7 @@ static void handleTimes(String *destptr, const char *fmt, u64 *off, const Any **
 		const char *end;
 
 		time = any_parseNumber(fmt + i - 1, &end);
-		if (time.type == ANYTYPE_UNKNOWN)
+		if (time.kind == ANYTYPE_UNKNOWN)
 			printAbort("times second argument must be a valid number: '{}'", fmt);
 		i = end - fmt;
 	}
