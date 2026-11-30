@@ -21,13 +21,11 @@ static bool openFile(int *dest, const char *path) {
 # include <unistd.h>
 
 static bool openFile(int *dest, const char *path) {
-	int fd = open(path, O_RDONLY);
-	if (fd < 0) {
+	*dest = open(path, O_RDONLY);
+	if (*dest < 0) {
 		error_setViaErrno("open");
 		return false;
 	}
-	
-	*dest = fd;
 	return true;
 }
 #endif // WINDOWS
