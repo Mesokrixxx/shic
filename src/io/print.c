@@ -39,76 +39,76 @@ static void bufAdd(String *destptr, Any type) {
 	int len = 0;
 
 	switch (type.kind) {
-		case (ANYTYPE_UNKNOWN):
+		case (ANY_UNKNOWN):
 			string_appendCstr(destptr, "???");
 			break ;
 
-		case (ANYTYPE_BOOL):
+		case (ANY_BOOL):
 			if (type.boolean)
 				string_appendCstr(destptr, "true");
 			else
 			 	string_appendCstr(destptr, "false");
 			break ;
 
-		case (ANYTYPE_U8):
-		case (ANYTYPE_U16):
-		case (ANYTYPE_U32):
-		case (ANYTYPE_U64):
+		case (ANY_U8):
+		case (ANY_U16):
+		case (ANY_U32):
+		case (ANY_U64):
 			len = snprintf(tmp, sizeof(tmp), "%" PRIu64, type.unsignedInt);
 			break ;
 		
-		case (ANYTYPE_I8):
-		case (ANYTYPE_I16):
-		case (ANYTYPE_I32):
-		case (ANYTYPE_I64):
+		case (ANY_I8):
+		case (ANY_I16):
+		case (ANY_I32):
+		case (ANY_I64):
 			len = snprintf(tmp, sizeof(tmp), "%" PRIi64, type.signedInt);
 			break ;
 
-		case (ANYTYPE_F32):
-		case (ANYTYPE_F64):
+		case (ANY_F32):
+		case (ANY_F64):
 			len = snprintf(tmp, sizeof(tmp), "%f", type.decimal);
 			break ;
 
-		case (ANYTYPE_CHAR):
+		case (ANY_CHAR):
 			string_append(destptr, type.c);
 			break ;
 		
-		case (ANYTYPE_CSTR):
+		case (ANY_CSTR):
 			if (type.cstr)
 				string_appendCstr(destptr, type.cstr);
 			else
 				string_appendCstr(destptr, "(null)");
 			break ;
 
-		case (ANYTYPE_SV):
+		case (ANY_SV):
 			string_appendCstr(destptr, type.sv.str, type.sv.len);
 			break ;
 
-		case (ANYTYPE_PTR):
+		case (ANY_PTR):
 			len = snprintf(tmp, sizeof(tmp), "%p", type.ptr);		
 			break ;
 
-		case (ANYTYPE_V2):
+		case (ANY_V2):
 			len = snprintf(tmp, sizeof(tmp), "(%f, %f)", 
 				type.vec2.x, type.vec2.y);
 			break ;
 
-		case (ANYTYPE_V2I):
+		case (ANY_V2I):
 			len = snprintf(tmp, sizeof(tmp), "(%d, %d)",
 				type.vec2i.x, type.vec2i.y);
 			break ;
 
-		case (ANYTYPE_V3):
+		case (ANY_V3):
 			len = snprintf(tmp, sizeof(tmp), "(%f, %f, %f)",
 				type.vec3.x, type.vec3.y, type.vec3.z);
 			break ;
 		
-		case (ANYTYPE_V4):
+		case (ANY_V4):
 			len = snprintf(tmp, sizeof(tmp), "(%f, %f, %f, %f)",
 				type.vec4.x, type.vec4.y, type.vec4.z, type.vec4.w);
 			break ;
 
-		case (ANYTYPE_COLOR):
+		case (ANY_COLOR):
 			len = snprintf(tmp, sizeof(tmp), "(%d, %d, %d, %d)",
 				type.col.r, type.col.g, type.col.b, type.col.a);
 			break ;
@@ -161,7 +161,7 @@ static void handleTimes(String *destptr, const char *fmt, u64 *off, const Any **
 		const char *end;
 
 		time = any_parseNumber(fmt + i - 1, &end);
-		if (time.kind == ANYTYPE_UNKNOWN)
+		if (time.kind == ANY_UNKNOWN)
 			printAbort("times second argument must be a valid number: '{}'", fmt);
 		i = end - fmt;
 	}
