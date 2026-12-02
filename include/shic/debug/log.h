@@ -3,9 +3,9 @@
 #include "shic/types/any.h"
 #include "shic/io/color.h"
 
-#define log(fmt, ...) _logStepImpl(1, PRINT_COLBLU "LOG" PRINT_COLRST, fmt __VA_OPT__(,) __VA_ARGS__)
-#define warn(fmt, ...) _logStepImpl(1, PRINT_COLYEL "WRN" PRINT_COLRST, fmt __VA_OPT__(,) __VA_ARGS__)
-#define error(fmt, ...) _logStepImpl(2, PRINT_COLRED "ERR" PRINT_COLRST, fmt __VA_OPT__(,) __VA_ARGS__)
+#define log(fmt, ...) _logStepImpl(1, IO_COLBLU "LOG" IO_COLRST, fmt __VA_OPT__(,) __VA_ARGS__)
+#define warn(fmt, ...) _logStepImpl(1, IO_COLYEL "WRN" IO_COLRST, fmt __VA_OPT__(,) __VA_ARGS__)
+#define error(fmt, ...) _logStepImpl(2, IO_COLRED "ERR" IO_COLRST, fmt __VA_OPT__(,) __VA_ARGS__)
 
 // ---
 
