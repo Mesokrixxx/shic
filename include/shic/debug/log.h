@@ -1,15 +1,11 @@
 #pragma once
 
 #include "shic/types/any.h"
+#include "shic/io/color.h"
 
-#define LOG_COLOR_RED "\e[31m"
-#define LOG_COLOR_YEL "\e[33m"
-#define LOG_COLOR_BLU "\e[34m"
-#define LOG_COLOR_RST "\e[0m"
-
-#define log(fmt, ...) _logStepImpl(1, LOG_COLOR_BLU "LOG" LOG_COLOR_RST, fmt __VA_OPT__(,) __VA_ARGS__)
-#define warn(fmt, ...) _logStepImpl(1, LOG_COLOR_YEL "WRN" LOG_COLOR_RST, fmt __VA_OPT__(,) __VA_ARGS__)
-#define error(fmt, ...) _logStepImpl(2, LOG_COLOR_RED "ERR" LOG_COLOR_RST, fmt __VA_OPT__(,) __VA_ARGS__)
+#define log(fmt, ...) _logStepImpl(1, PRINT_COLBLU "LOG" PRINT_COLRST, fmt __VA_OPT__(,) __VA_ARGS__)
+#define warn(fmt, ...) _logStepImpl(1, PRINT_COLYEL "WRN" PRINT_COLRST, fmt __VA_OPT__(,) __VA_ARGS__)
+#define error(fmt, ...) _logStepImpl(2, PRINT_COLRED "ERR" PRINT_COLRST, fmt __VA_OPT__(,) __VA_ARGS__)
 
 // ---
 
