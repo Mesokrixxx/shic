@@ -307,6 +307,14 @@ bool map_fixstrCmp(Map *map, const void *s1, const void *s2) {
 	return !memcmp(s1, s2, map->keySize);	
 }
 
+Hash map_stringviewHash(Map *, const void *sv) {
+	return hash_add_sv(0xdeadbeef, *(StringView *)sv);
+}
+
+bool map_stringviewCmp(Map *, const void *sv1, const void *sv2) {
+	return stringview_eq(*(StringView *)sv1, *(StringView *)sv2);
+}
+
 void *_map_keyAt(Map *map, u64 idx) {
 	return 
 		(u8 *)keys(map)

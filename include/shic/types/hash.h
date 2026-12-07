@@ -1,6 +1,6 @@
 #pragma once
 
-#include "shic/types/alias.h"
+#include "shic/types/stringview.h"
 #include "shic/core/macros.h"
 
 typedef u64 Hash;
@@ -23,3 +23,4 @@ _HASH_ADD_LIST(X)
 
 Hash hash_add_str(Hash hash, const char *str);
 Hash hash_add_bytes(Hash hash, const void *ptr, u64 n);
+Hash hash_add_sv(Hash hash, StringView sv);

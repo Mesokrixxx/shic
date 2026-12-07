@@ -17,3 +17,7 @@ Hash hash_add_bytes(Hash hash, const void *ptr, u64 n) {
 		hash = hash_add_u8(hash, ((u8 *)ptr)[i]);
 	return hash;
 }
+
+Hash hash_add_sv(Hash hash, StringView sv) {
+	return hash_add_u64(hash_add_bytes(hash, sv.str, sv.len), sv.len);
+}

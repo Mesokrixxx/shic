@@ -42,6 +42,9 @@ void map_destroy(Map *map);
 Hash map_fixstrHash(Map *map, const void *str);
 bool map_fixstrCmp(Map *map, const void *s1, const void *s2);
 
+Hash map_stringviewHash(Map *map, const void *sv);
+bool map_stringviewCmp(Map *map, const void *sv1, const void *sv2);
+
 // ---
 
 void *_map_valueAt(Map *map, u64 idx);
