@@ -1,4 +1,5 @@
 #include "shic/io/print.h"
+#include "shic/container/sparseset.h"
 #include "shic/memory/mallocator.h"
 #include "shic/debug/assert.h"
 #include "shic/core/fnattrib.h"
@@ -16,23 +17,26 @@
 # include <unistd.h>
 #endif // WINDOWS
 
-static Dynlist(String) g_bufs;
+SparseSet *g_bufs;
 
 static execOnInit void constructor() {
-	dynlist_init(allocator(&g_mallocator), &g_bufs, 3);
-	memset(g_bufs, 0, sizeof(String) * dynlist_capacity(g_bufs));
-	for (u64 i = 0; i < 3; i++)
-		string_init(allocator(&g_mallocator), &g_bufs[i], nullptr, 512);
+	g_bufs = sparseset_create(allocator(&g_mallocator), sizeof(String));
+	for (u64 i = 0; i < 3; i++) {
+		String stdbuf;
+
+		string_init(allocator(&g_mallocator), &stdbuf, nullptr, 512);
+		sparseset_insert(g_bufs, i, &stdbuf);
+	}
 }
 
 static execOnExit void destructor() {
-	dynlist_forEach(g_bufs, it)
+	sparseset_forEach(String, g_bufs, it)
 		string_destroy(*it.elem);
-	dynlist_destroy(g_bufs);
+	sparseset_destroy(g_bufs);
 }
 
 #define printAbort(fmt, ...) \
-	do { string_clear(g_bufs[2]); abort(fmt __VA_OPT__(,) __VA_ARGS__); } while (0)
+	do { string_clear(*(String *)sparseset_get(g_bufs, 2)); abort(fmt __VA_OPT__(,) __VA_ARGS__); } while (0)
 
 static void bufAdd(String *destptr, Any type) {
 	char tmp[128] = {0};
@@ -222,24 +226,28 @@ u64 vfprint(int fd, const char *fmt, const Any *args, u64 argCount) {
 	if (dynlist_reserve(&g_bufs, fd + 1))
 		memset(g_bufs + oCap, 0, sizeof(String) * (dynlist_capacity(g_bufs) - oCap));
 	
-	if (!g_bufs[fd])
-		string_init(dynlist_allocator(g_bufs), &g_bufs[fd], nullptr, 512);
+	if (!sparseset_has(g_bufs, fd)) {
+		String buf;
 
-	String dest = g_bufs[fd];
+		string_init(g_bufs->allocator, &buf, nullptr, 512);
+		sparseset_insert(g_bufs, fd, &buf);
+	}
+
+	String *dest = sparseset_get(g_bufs, fd);
 	u64 initialSize = string_length(dest);
 	
-	bufFillWithFmt(&dest, fmt, args, argCount);
+	bufFillWithFmt(dest, fmt, args, argCount);
 	
-	u64 addedToBuf = string_length(dest) - initialSize;
+	u64 addedToBuf = string_length(*dest) - initialSize;
 
-	const char *nl = strrchr(dest, '\n');
+	const char *nl = strrchr(*dest, '\n');
 	if (nl) {
-		u64 toWrite = nl - dest + 1;
-		u64 remaining = string_length(dest) - toWrite;
+		u64 toWrite = nl - *dest + 1;
+		u64 remaining = string_length(*dest) - toWrite;
 		
-		write(fd, dest, toWrite);
-		memmove(dest, nl + 1, remaining);
-		string_lengthSet(dest, remaining);
+		write(fd, *dest, toWrite);
+		memmove(*dest, nl + 1, remaining);
+		string_lengthSet(*dest, remaining);
 	}
 	
 	return addedToBuf;

@@ -13,13 +13,6 @@ static void *denseCreate(Allocator *allocator, u64 cap, u64 itemSize) {
 			+ math_roundupPow2(itemSize * cap, MAX_ALIGN));
 }
 
-static void *getItem(void *dense, u64 cap, u64 idx, u64 itemSize) {
-	return 
-		(u8 *)dense 
-		+ math_roundupPow2(sizeof(u64) * cap, MAX_ALIGN)
-		+ idx * itemSize;
-}
-
 SparseSet *_sparseset_createImpl(Allocator *allocator, u64 itemSize, u64 reserve) {
 	Dynlist(u64) sparse;
 	dynlist_init(allocator, &sparse, math_max(DYNLIST_MIN_SIZE, reserve));
@@ -65,8 +58,8 @@ void sparseset_insert(SparseSet *ss, u64 id, const void *item) {
 
 		memcpy(newDense, ss->dense, sizeof(u64) * ss->denseSize);
 		memcpy(
-			getItem(newDense, newDenseCap, 0, ss->itemSize), 
-			getItem(ss->dense, ss->denseCap, 0, ss->itemSize),
+			_sparseset_getDensePtr(newDense, newDenseCap, 0, ss->itemSize), 
+			_sparseset_getDensePtr(ss->dense, ss->denseCap, 0, ss->itemSize),
 			ss->itemSize * ss->denseSize);
 
 		allocator_free(ss->allocator, ss->dense);
@@ -76,7 +69,7 @@ void sparseset_insert(SparseSet *ss, u64 id, const void *item) {
 	}
 	
 	memcpy(
-		getItem(ss->dense, ss->denseCap, idx, ss->itemSize),
+		_sparseset_getDensePtr(ss->dense, ss->denseCap, idx, ss->itemSize),
 		item, ss->itemSize);
 	ss->dense[idx] = id;
 }
@@ -96,8 +89,8 @@ void sparseset_delete(SparseSet *ss, u64 id) {
 		ss->sparse[lastId] = idx;
 		
 		memcpy(
-			getItem(ss->dense, ss->denseCap, idx, ss->itemSize),
-			getItem(ss->dense, ss->denseCap, lastIdx, ss->itemSize),
+			_sparseset_getDensePtr(ss->dense, ss->denseCap, idx, ss->itemSize),
+			_sparseset_getDensePtr(ss->dense, ss->denseCap, lastIdx, ss->itemSize),
 			ss->itemSize);
 	}
 
@@ -117,7 +110,7 @@ void *sparseset_get(SparseSet *ss, u64 id) {
 	if (idx == SPARSESET_UNUSED_ID)
 		return nullptr;
 
-	return getItem(ss->dense, ss->denseCap, idx, ss->itemSize);
+	return _sparseset_getDensePtr(ss->dense, ss->denseCap, idx, ss->itemSize);
 }
 
 void sparseset_destroy(SparseSet *ss) {
@@ -126,4 +119,11 @@ void sparseset_destroy(SparseSet *ss) {
 	dynlist_destroy(ss->sparse);
 	allocator_free(ss->allocator, ss->dense);
 	allocator_free(ss->allocator, ss);
+}
+
+void *_sparseset_getDensePtr(void *dense, u64 cap, u64 idx, u64 itemSize) {
+	return 
+		(u8 *)dense 
+		+ math_roundupPow2(sizeof(u64) * cap, MAX_ALIGN)
+		+ idx * itemSize;
 }

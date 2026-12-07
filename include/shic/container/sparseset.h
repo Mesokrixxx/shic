@@ -21,9 +21,25 @@ void sparseset_destroy(SparseSet *ss);
 #define sparseset_getIdx(ss, id) ({ (ss)->sparse[(id)]; })
 #define sparseset_getId(ss, idx) ({ (ss)->dense[(idx)]; })
 
+#define sparseset_forEach(elemType, ss, it) \
+	_sparseset_forEachImpl(elemType, ss, it, CONCAT(_ss, __COUNTER__), CONCAT(_it, __COUNTER__))
+
 // ---
 
 SparseSet *_sparseset_createImpl(Allocator *allocator, u64 itemSize, u64 reserve);
+void *_sparseset_getDensePtr(void *dense, u64 cap, u64 idx, u64 itemSize);
 
 #define _sparseset_create2(allocator, itemSize) _sparseset_createImpl((allocator), (itemSize), 0)
 #define _sparseset_create3(allocator, itemSize, reserve) _sparseset_createImpl((allocator), (itemSize), (reserve))
+
+#define _sparseset_forEachImpl(elemType, ss, it, ssname, itname) \
+	typedef struct { \
+		elemType *elem; \
+		u64 idx, end; \
+	} itname; \
+	typeof(ss) ssname = (ss); \
+	for (itname it = { \
+		.elem = _sparseset_getDensePtr(ssname->dense, ssname->denseCap, 0, ssname->itemSize), \
+		.end = ssname->denseSize, \
+	}; it.idx < it.end; \
+	it.idx++, it.elem = _sparseset_getDensePtr(ssname->dense, ssname->denseCap, it.idx, ssname->itemSize))
