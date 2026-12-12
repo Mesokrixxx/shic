@@ -292,6 +292,22 @@ void map_delete(Map *map, const void *key) {
 	dataRehash(map, REHASH_SHRINK);
 }
 
+void map_clear(Map *map) {
+	if (!map->size) 
+		return;
+
+	MapEntry *mapEntries = entries(map);
+	for (u64 i = 0; i < map->cap; i++) {
+		if (!mapEntries[i].used)
+			continue ;
+		mapEntries[i].used = false;
+		
+		map->size--;
+		if (!map->size)
+			break ;	
+	}
+}
+
 void map_destroy(Map *map) {
 	if (!map)
 		return ;

@@ -35,6 +35,7 @@ Map *map_create(Allocator *allocator, u64 keySize, u64 valueSize, MapHashFn hash
 void map_insert(Map *map, const void *key, const void *value);
 void *map_get(Map *map, const void *key);
 void map_delete(Map *map, const void *key);
+void map_clear(Map *map);
 void map_destroy(Map *map);
 
 #define map_forEach(Tkey, Tval, map, it) _map_forEachImpl(Tkey, Tval, (map), it, CONCAT(_map, __COUNTER__), CONCAT(_it, __COUNTER__))
