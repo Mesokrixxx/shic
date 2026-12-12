@@ -9,7 +9,7 @@ SRC += src/debug/log.c
 SRC += src/error/error.c
 SRC += src/io/file.c src/io/print.c 
 SRC += src/math/util.c
-SRC += src/memory/allocator.c src/memory/mallocator.c
+SRC += src/memory/allocator.c src/memory/mallocator.c src/memory/arena.c
 SRC += src/types/any.c src/types/stringview.c src/types/hash.c
 
 ifeq ($(OS),Windows_NT)
