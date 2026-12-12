@@ -63,7 +63,7 @@ u64 _map_findNextEntry(Map *map, u64 start);
 
 #define _map_forEachImpl(Tkey, Tval, map, it, mapname, itname) \
 	typedef struct { \
-		const Tkey key; \
+		const Tkey *key; \
 		Tval *elem; \
 		u64 pos; \
 	} itname; \
