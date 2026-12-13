@@ -31,7 +31,7 @@ Arena *arena_create(Allocator *parent, u64 minPageSize) {
 
 	ArenaPage *firstPage = 
 		pageCreate(parent, math_max(minPageSize, PAGE_MINSIZE));
-	dynlist_pushBack(&parent, &firstPage);
+	dynlist_pushBack(&pages, &firstPage);
 
 	Arena *arena = allocator_alloc(parent, sizeof(Arena));
 	*arena = (Arena){
