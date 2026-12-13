@@ -41,6 +41,49 @@ bool any_isNumber(const Any any) {
 	return any_isInteger(any) || any_isDecimal(any);
 }
 
+#define any_numberGet(t, a) ({ \
+		typeof(a) _a = (a); \
+		_a.kind == ANY_BOOL ? (t)_a.boolean \
+			: _a.kind == ANY_CHAR ? (t)_a.c \
+			: any_isSignedInt(_a) ? (t)_a.signedInt \
+			: any_isUnsignedInt(_a) ? (t)_a.unsignedInt \
+			: (t)_a.decimal; \
+	})
+
+Any any_numberCast(const Any any, AnyKind kind) {
+	if (any.kind == kind)
+		return any;
+	
+	if (!any_isNumber(any)) {
+		error_set("source kind is not numeric");
+		return (Any){ .kind = ANY_UNKNOWN };
+	}
+
+	Any ret = { .kind = kind };
+	switch (kind) {
+		case (ANY_BOOL): ret.boolean = any_numberGet(bool, any); break ;
+		case (ANY_CHAR): ret.c = any_numberGet(char, any); break ;
+		
+		case (ANY_I8): ret.signedInt = any_numberGet(i8, any); break ;
+		case (ANY_I16): ret.signedInt = any_numberGet(i16, any); break ;
+		case (ANY_I32): ret.signedInt = any_numberGet(i32, any); break ;
+		case (ANY_I64): ret.signedInt = any_numberGet(i64, any); break ;
+	
+		case (ANY_U8): ret.unsignedInt = any_numberGet(u8, any); break ;
+		case (ANY_U16): ret.unsignedInt = any_numberGet(u16, any); break ;
+		case (ANY_U32): ret.unsignedInt = any_numberGet(u32, any); break ;
+		case (ANY_U64): ret.unsignedInt = any_numberGet(u64, any); break ;
+	
+		case (ANY_F32): ret.decimal = any_numberGet(f32, any); break ;
+		case (ANY_F64): ret.decimal = any_numberGet(f64, any); break ;
+
+		default:
+			error_set("unsupported target kind");
+			return (Any){ .kind = ANY_UNKNOWN };
+	}
+	return ret;
+}
+
 StringView any_kindSV(const Any any) {
 	const StringView ANYKIND_DISPLAYS[] = {
 #define X(enum) [CONCAT(ANY_, enum)] = STRINGVIEW(#enum),
@@ -52,7 +95,7 @@ StringView any_kindSV(const Any any) {
 }
 
 Any _any_parseNumberImpl(const char *cstr, const char **endptr) {
-	const u8 values[UINT8_MAX] = {
+	const u8 values[UINT8_MAX + 1] = {
 		['0'] = 0, ['1'] = 1, ['2'] = 2, ['3'] = 3, ['4'] = 4, ['5'] = 5,
 		['6'] = 6, ['7'] = 7, ['8'] = 8, ['9'] = 9, ['a'] = 10, ['b'] = 11,
 		['c'] = 12, ['d'] = 13, ['e'] = 14, ['f'] = 15

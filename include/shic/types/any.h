@@ -62,6 +62,8 @@ bool any_isInteger(const Any any);
 bool any_isDecimal(const Any any);
 bool any_isNumber(const Any any);
 
+Any any_numberCast(const Any any, AnyKind kind);
+
 StringView any_kindSV(const Any any);
 
 // @use    any(val1[, val2[, ...]])
