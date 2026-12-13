@@ -41,6 +41,31 @@ bool any_isNumber(const Any any) {
 	return any_isInteger(any) || any_isDecimal(any);
 }
 
+u64 any_numberBitWidth(const Any any) {
+	switch (any.kind) {
+		case (ANY_BOOL): return 1;
+		
+		case (ANY_CHAR):
+		case (ANY_I8):
+		case (ANY_U8): return 8;
+
+		case (ANY_I16):
+		case (ANY_U16): return 16;
+
+		case (ANY_F32):
+		case (ANY_I32):
+		case (ANY_U32): return 32;
+
+		case (ANY_F64):
+		case (ANY_I64):
+		case (ANY_U64): return 64;
+
+		default:
+			error_set("unsupported kind");
+			return 0;
+	}
+}
+
 #define any_numberGet(t, a) ({ \
 		typeof(a) _a = (a); \
 		_a.kind == ANY_BOOL ? (t)_a.boolean \
