@@ -64,8 +64,6 @@ bool any_isNumber(const Any any);
 
 StringView any_kindSV(const Any any);
 
-Any any_parseNumber(const char *cstr, char **end);
-
 // @use    any(val1[, val2[, ...]])
 // @return Any values (as follow: Any1[, Any2[, ...]]) according to given value
 // @desc   -
