@@ -79,7 +79,7 @@ Any any_numberCast(const Any any, AnyKind kind) {
 	if (any.kind == kind)
 		return any;
 	
-	if (!any_isNumber(any)) {
+	if (!any_isNumber(any) && any.kind != ANY_BOOL && any.kind != ANY_CHAR) {
 		error_set("source kind is not numeric");
 		return (Any){ .kind = ANY_UNKNOWN };
 	}
