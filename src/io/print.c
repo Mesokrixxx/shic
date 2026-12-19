@@ -189,7 +189,7 @@ static void handleTimes(String *destptr, const char *fmt, u64 *off, const Any **
 
 static void bufFillWithFmt(String *destptr, const char *fmt, const Any *args, u64 argCount) {
 	for (u64 i = 0; fmt[i];) {
-		if (fmt[i] == '{') {
+		if (fmt[i] == '{' && fmt[i + 1]) {
 			i++;
 
 			char c = fmt[i++];
@@ -214,18 +214,13 @@ static void bufFillWithFmt(String *destptr, const char *fmt, const Any *args, u6
 					string_append(destptr, c);
 					break ;
 			}
-			continue ;
 		}
-		string_append(destptr, fmt[i++]);
+		else
+			string_append(destptr, fmt[i++]);
 	}
 }
 
 u64 vfprint(int fd, const char *fmt, const Any *args, u64 argCount) {
-	u64 oCap = dynlist_capacity(g_bufs);
-
-	if (dynlist_reserve(&g_bufs, fd + 1))
-		memset(g_bufs + oCap, 0, sizeof(String) * (dynlist_capacity(g_bufs) - oCap));
-	
 	if (!sparseset_has(g_bufs, fd)) {
 		String buf;
 
