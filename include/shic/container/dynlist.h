@@ -49,7 +49,7 @@ void _dynlist_pushBackImpl(void *listptr, const void *x, u64 n);
 	for (itname it = { \
 		.idx = off, \
 		.end = listname ? math_min(dynlist_size(listname), limit) : 0, \
-		.elem = listname, \
+		.elem = listname + it.idx, \
 	}; it.idx < it.end; \
 	it.elem = listname + ++it.idx)
 
