@@ -33,6 +33,7 @@ struct map {
 
 Map *map_create(Allocator *allocator, u64 keySize, u64 valueSize, MapHashFn hashF, MapCmpFn cmpF);
 void map_insert(Map *map, const void *key, const void *value);
+bool map_has(Map *map, const void *key);
 void *map_get(Map *map, const void *key);
 void map_delete(Map *map, const void *key);
 void map_clear(Map *map);

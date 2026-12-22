@@ -256,6 +256,10 @@ void map_insert(Map *map, const void *key, const void *value) {
 	insertWithHash(map, key, value, map->hashF(map, key));
 }
 
+bool map_has(Map *map, const void *key) {
+	return findKey(map, key) != MAP_INEXISTANT_KEY;
+}
+
 void *map_get(Map *map, const void *key) {
 	const u64 pos = findKey(map, key);
 
