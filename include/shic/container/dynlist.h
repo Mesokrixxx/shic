@@ -20,6 +20,7 @@ void dynlist_sizeSet(void *list, u64 size);
 u64 dynlist_size(const void *list);
 u64 dynlist_capacity(const void *list);
 Allocator *dynlist_allocator(void *list);
+void dynlist_remove(void *list, u64 idx);
 void dynlist_destroy(void *list);
 
 #define dynlist_clear(list) dynlist_sizeSet((list), 0)

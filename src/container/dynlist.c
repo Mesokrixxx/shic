@@ -94,6 +94,21 @@ void _dynlist_initImpl(Allocator *allocator, void *listptr, u64 reserve, u64 typ
 	*list = (u8 *)header + headerSize();
 }
 
+void dynlist_remove(void *list, u64 idx) {
+	DynlistHeader *header = headerGet(list);
+	u64 used = header->used;
+
+	if (used <= idx)
+		return ;
+	if (idx + 1 != used) {
+		memmove(
+			(u8 *)list + header->typeSize * idx,
+			(u8 *)list + header->typeSize * (idx + 1),
+			header->typeSize * (used - (idx + 1)));
+	}
+	header->used--;
+}
+
 void _dynlist_pushBackImpl(void *listptr, const void *x, u64 n) {
 	dynlist_reserve(listptr, dynlist_size(*(void **)listptr) + n);
 
